@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription Checking Practice</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Courier+Prime&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Clinical Palette */
+            --bg-app: #f0f3f5;
+            --text-primary: #2c3e50;
+            --primary-accent: #3498db;
+            
+            /* Software UI Colors */
+            --sw-bg: #ece9d8; 
+            --sw-border: #aca899;
+            --sw-header: #3d649d; 
+            --sw-input-bg: #ffffff;
+            
+            /* Label Colors */
+            --label-yellow: #fff9c4;
+            --label-text: #000000;
+            
+            /* Status */
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header {
+            max-width: 1600px;
+            margin: 0 auto 20px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .progress-track {
+            background: #dfe6e9;
+            height: 6px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-accent);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* --- MAIN LAYOUT --- */
+        .workstation {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            gap: 30px;
+            max-width: 1800px;
+            margin: 0 auto;
+            align-items: stretch;
+            flex: 1;
+        }
+
+        /* --- SECTION 1: RX SCAN (Printed Style) --- */
+        .panel-rx {
+            background: #fff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid #e1e1e1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .paper-sheet {
+            padding: 40px;
+            background-color: #fff;
+            height: 100%;
+            color: #000;
+            font-family: 'Arial', 'Helvetica', sans-serif;
+        }
+
+        .clinic-header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+        .clinic-header h2 { margin: 0; font-size: 1.1rem; text-transform: uppercase; }
+        .clinic-header p { margin: 2px 0; font-size: 0.8rem; color: #444; }
+
+        .emr-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .rx-field-label {
+            font-size: 0.7rem;
+            color: #555;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        /* --- SECTION 2: SOFTWARE (PMS Style) --- */
+        .panel-software {
+            background-color: var(--sw-bg);
+            border: 1px solid var(--sw-border);
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .sw-title-bar {
+            background: linear-gradient(180deg, #5b87ca 0%, #3d649d 100%);
+            padding: 6px 10px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+        .sw-menu-bar {
+            background: #f0f0f0;
+            border-bottom: 1px solid #a0a0a0;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            color: #000;
+        }
+
+        .sw-content {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .sw-group {
+            border: 1px solid #d0d0bf;
+            background: #fff;
+            padding: 10px;
+            border-radius: 2px;
+            position: relative;
+            margin-top: 5px;
+        }
+        .sw-group-legend {
+            position: absolute;
+            top: -8px;
+            left: 10px;
+            background: #fff;
+            padding: 0 4px;
+            font-size: 0.7rem;
+            color: #3d649d;
+            font-weight: bold;
+        }
+
+        .sw-row { display: flex; gap: 10px; margin-bottom: 8px; }
+        .sw-field-wrap { display: flex; flex-direction: column; flex: 1; }
+        .sw-label { font-size: 0.7rem; color: #444; margin-bottom: 2px; }
+        .sw-input {
+            border: 1px solid #7f9db9;
+            background: var(--sw-input-bg);
+            padding: 3px 5px;
+            font-size: 0.85rem;
+            font-family: 'Courier Prime', monospace;
+            color: #000;
+            min-height: 24px;
+        }
+        .sw-input.alert {
+            background-color: #ffe1e1;
+            color: #c0392b;
+            font-weight: bold;
+            border-color: #c0392b;
+        }
+
+        /* --- SECTION 3: PRODUCT (Label) --- */
+        .panel-product {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .pharmacy-label {
+            background-color: var(--label-yellow);
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            font-family: 'Arial', sans-serif;
+            color: var(--label-text);
+            border: 1px solid #e0e0e0;
+        }
+
+        .lbl-header {
+            display: flex; justify-content: space-between;
+            font-size: 0.75rem; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 8px;
+        }
+        .lbl-pat { font-size: 1.1rem; font-weight: 900; text-transform: uppercase; margin-bottom: 5px; }
+        .lbl-drug { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
+        .lbl-sig { 
+            font-size: 0.9rem; 
+            line-height: 1.3; 
+            background: rgba(255,255,255,0.5); 
+            padding: 5px;
+            border-left: 3px solid #000;
+        }
+        .lbl-footer {
+            font-size: 0.75rem; display: flex; justify-content: space-between; border-top: 1px solid #000; padding-top: 5px; margin-top: 10px;
+        }
+
+        .vial-container {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #e1e1e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 4px;
+        }
+        .bottle-img {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+        }
+
+        /* --- CONTROLS --- */
+        .controls-wrapper {
+            background: #fff;
+            border-top: 1px solid #e1e1e1;
+            padding: 20px;
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .btn-group { display: flex; gap: 20px; }
+        
+        .btn {
+            padding: 12px 40px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        
+        .btn-approve { background-color: var(--success); color: white; }
+        .btn-reject { background-color: var(--danger); color: white; }
+        .btn-next { background-color: #34495e; color: white; margin-top: 15px; display: none; }
+
+        #feedback {
+            max-width: 600px;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .fb-correct { background: #e8f8f5; border-left: 4px solid var(--success); color: #145a32; }
+        .fb-wrong { background: #fdedec; border-left: 4px solid var(--danger); color: #7b241c; }
+        
+        .spacer { height: 140px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Prescription Verification Training</h1>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+    </header>
+
+    <div class="workstation" id="workstation">
+        </div>
+    
+    <div class="spacer"></div>
+
+    <div class="controls-wrapper">
+        <div id="feedback"></div>
+        <div class="btn-group">
+            <button class="btn btn-approve" onclick="verify(true)">Approve Verification</button>
+            <button class="btn btn-reject" onclick="verify(false)">Reject (Error)</button>
+        </div>
+        <button class="btn btn-next" id="nextBtn" onclick="nextStep()">Proceed to Next Case &rarr;</button>
+    </div>
+
+    <script>
+        const scenarios = [
+            {
+                id: 1,
+                error: false,
+                msg: "Matches perfectly.",
+                rx: {
+                    docName: "Dr. A. Smith", docAdd: "123 Medical Dr, Toronto ON", docPhone: "416-555-0101", docFax: "416-555-0102", cpso: "12345",
+                    patName: "John Doe", patAdd: "45 Maple St, Toronto", patPhone: "416-555-9999", patAllergy: "NKA",
+                    date: "Jan 26, 2026", drug: "Amoxicillin 500mg", qty: "21", sig: "1 TID for 7 days"
+                },
+                entry: {
+                    docName: "SMITH, A (12345)", docPhone: "416-555-0101", docAdd: "123 MEDICAL DR", docFax: "416-555-0102",
+                    patName: "DOE, JOHN", patAdd: "45 MAPLE ST", patPhone: "416-555-9999", patAllergy: "NKDA",
+                    drug: "AMOXICILLIN 500MG", qty: "21", days: "7", sig: "TAKE ONE CAPSULE THREE TIMES DAILY FOR 7 DAYS"
+                },
+                label: {
+                    rxn: "10001", date: "26/01/2026", doc: "DR. A. SMITH",
+                    pat: "JOHN DOE", drug: "AMOXICILLIN 500MG CAP", mfr: "APOTEX",
+                    sig: "TAKE ONE CAPSULE THREE TIMES DAILY FOR 7 DAYS", qty: "21", ref: "0",
+                    din: "02238171" 
+                },
+                bottle: {
+                    imgSrc: "https://placehold.co/300x400/orange/white?text=Amoxicillin+500mg\nDIN+02238171\nExp+12/2028"
+                }
+            },
+            {
+                id: 2,
+                error: true,
+                msg: "ERROR: Allergy Warning. Patient is allergic to Penicillin, but Amoxicillin was dispensed.",
+                rx: {
+                    docName: "Dr. B. Jones", docAdd: "88 Queen St W, Kitchener ON", docPhone: "519-555-2222", docFax: "519-555-2223", cpso: "67890",
+                    patName: "Jane Smith", patAdd: "10 King St, Kitchener", patPhone: "519-555-8888", patAllergy: "PENICILLIN",
+                    date: "Jan 26, 2026", drug: "Amoxicillin 500mg", qty: "21", sig: "1 TID"
+                },
+                entry: {
+                    docName: "JONES, B (67890)", docPhone: "519-555-2222", docAdd: "88 QUEEN ST W", docFax: "519-555-2223",
+                    patName: "SMITH, JANE", patAdd: "10 KING ST", patPhone: "519-555-8888", 
+                    patAllergy: "PENICILLIN",
+                    drug: "AMOXICILLIN 500MG", qty: "21", days: "7", sig: "TAKE ONE CAPSULE THREE TIMES DAILY"
+                },
+                label: {
+                    rxn: "10002", date: "26/01/2026", doc: "DR. B. JONES",
+                    pat: "JANE SMITH", drug: "AMOXICILLIN 500MG CAP", mfr: "TEVA",
+                    sig: "TAKE ONE CAPSULE THREE TIMES DAILY", qty: "21", ref: "0",
+                    din: "02238171"
+                },
+                bottle: {
+                    imgSrc: "https://placehold.co/300x400/orange/white?text=Amoxicillin+500mg\nDIN+02238171"
+                }
+            },
+            {
+                id: 3,
+                error: true,
+                msg: "ERROR: Wrong Doctor Selected. (Check Name & Address).",
+                rx: {
+                    docName: "Dr. C. Lee", docAdd: "500 University Ave, Toronto ON", docPhone: "416-555-3333", docFax: "416-555-3334", cpso: "11223",
+                    patName: "Bob Brown", patAdd: "99 Elm St, Toronto", patPhone: "416-555-7777", patAllergy: "SULFA",
+                    date: "Jan 25, 2026", drug: "Metformin 500mg", qty: "100", sig: "1 BID"
+                },
+                entry: {
+                    docName: "LOW, C (99887)", docPhone: "416-555-9999", docAdd: "999 COLLEGE ST", docFax: "416-555-9998",
+                    patName: "BROWN, BOB", patAdd: "99 ELM ST", patPhone: "416-555-7777", patAllergy: "SULFA",
+                    drug: "METFORMIN 500MG", qty: "100", days: "50", sig: "TAKE ONE TABLET TWICE DAILY"
+                },
+                label: {
+                    rxn: "10003", date: "26/01/2026", doc: "DR. C. LOW", 
+                    pat: "BOB BROWN", drug: "METFORMIN 500MG TAB", mfr: "APOTEX",
+                    sig: "TAKE ONE TABLET TWICE DAILY", qty: "100", ref: "3",
+                    din: "02242699"
+                },
+                bottle: {
+                    imgSrc: "https://placehold.co/300x400/white/black?text=Metformin+500mg\nAPOTEX"
+                }
+            },
+            {
+                id: 4,
+                error: true,
+                msg: "ERROR: Days Supply Incorrect. Entry says 15 days, Math says 30.",
+                rx: {
+                    docName: "Dr. D. Who", docAdd: "1 Blue Box Rd, London ON", docPhone: "519-555-4444", docFax: "519-555-4445", cpso: "44444",
+                    patName: "Sarah Connor", patAdd: "2029 Future Blvd, London", patPhone: "519-555-6666", patAllergy: "NKA",
+                    date: "Jan 26, 2026", drug: "Ramipril 10mg", qty: "30", sig: "1 daily"
+                },
+                entry: {
+                    docName: "WHO, D (44444)", docPhone: "519-555-4444", docAdd: "1 BLUE BOX RD", docFax: "519-555-4445",
+                    patName: "CONNOR, SARAH", patAdd: "2029 FUTURE BLVD", patPhone: "519-555-6666", patAllergy: "NKA",
+                    drug: "RAMIPRIL 10MG", qty: "30", days: "15",
+                    sig: "TAKE ONE CAPSULE DAILY"
+                },
+                label: {
+                    rxn: "10004", date: "26/01/2026", doc: "DR. D. WHO",
+                    pat: "SARAH CONNOR", drug: "RAMIPRIL 10MG CAP", mfr: "COBALT",
+                    sig: "TAKE ONE CAPSULE DAILY", qty: "30", ref: "2",
+                    din: "02255319"
+                },
+                bottle: {
+                    imgSrc: "https://placehold.co/300x400/yellow/black?text=Ramipril+10mg\nCobalt"
+                }
+            },
+            {
+                id: 5,
+                error: false,
+                msg: "Matches perfectly.",
+                rx: {
+                    docName: "Dr. E. Strange", docAdd: "177A Bleecker St, Toronto ON", docPhone: "416-555-7777", docFax: "416-555-7778", cpso: "77777",
+                    patName: "Tony Stark", patAdd: "1 Malibu Pt, Toronto", patPhone: "416-555-0000", patAllergy: "SHRAPNEL",
+                    date: "Jan 26, 2026", drug: "Atorvastatin 40mg", qty: "90", sig: "1 HS"
+                },
+                entry: {
+                    docName: "STRANGE, E (77777)", docPhone: "416-555-7777", docAdd: "177A BLEECKER ST", docFax: "416-555-7778",
+                    patName: "STARK, TONY", patAdd: "1 MALIBU PT", patPhone: "416-555-0000", patAllergy: "SHRAPNEL",
+                    drug: "ATORVASTATIN 40MG", qty: "90", days: "90", sig: "TAKE ONE TABLET AT BEDTIME"
+                },
+                label: {
+                    rxn: "10005", date: "26/01/2026", doc: "DR. E. STRANGE",
+                    pat: "TONY STARK", drug: "ATORVASTATIN 40MG TAB", mfr: "GENERIC",
+                    sig: "TAKE ONE TABLET AT BEDTIME", qty: "90", ref: "1",
+                    din: "02230000"
+                },
+                bottle: {
+                    imgSrc: "https://placehold.co/300x400/blue/white?text=Atorvastatin+40mg\nGeneric"
+                }
+            }
+        ];
+
+        let currentIndex = 0;
+        let isDone = false;
+
+        function render() {
+            const d = scenarios[currentIndex];
+            const pct = (currentIndex / scenarios.length) * 100;
+            document.getElementById('progressBar').style.width = pct + "%";
+
+            // Reset UI
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = ''; 
+            document.getElementById('nextBtn').style.display = 'none';
+            isDone = false;
+
+            const displayFax = d.entry.docFax; 
+
+            document.getElementById('workstation').innerHTML = `
+                <div class="panel-rx">
+                    <div class="paper-sheet">
+                        <div class="clinic-header">
+                            <h2>${d.rx.docName}</h2>
+                            <p>${d.rx.docAdd}</p>
+                            <p>Tel: ${d.rx.docPhone} | Fax: ${d.rx.docFax}</p>
+                            <p>CPSO: ${d.rx.cpso}</p>
+                        </div>
+
+                        <div class="emr-content">
+                            <div class="rx-field-label">Patient Details</div>
+                            <div><b>${d.rx.patName}</b></div>
+                            <div>${d.rx.patAdd}</div>
+                            <div>Ph: ${d.rx.patPhone}</div>
+                            
+                            <div class="rx-field-label" style="color:#c0392b">Allergies</div>
+                            <div style="color:#c0392b; font-weight:bold;">${d.rx.patAllergy}</div>
+                            
+                            <hr style="margin:20px 0; border:0; border-top:1px dashed #000;">
+                            
+                            <div style="font-size:1.4rem; font-weight:bold; margin-bottom:10px;">Rx: ${d.rx.drug}</div>
+                            <div style="margin-bottom:5px;"><strong>Sig:</strong> ${d.rx.sig}</div>
+                            <div><strong>Mitte:</strong> ${d.rx.qty}</div>
+                            <br>
+                            <div style="display:flex; justify-content:space-between; margin-top:30px;">
+                                <div>Date: ${d.rx.date}</div>
+                                <div>Electronically Signed: <u>${d.rx.docName}</u></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-software">
+                    <div class="sw-title-bar">
+                        <span>Prescription Check Practice System</span>
+                        <span>User: TECH1</span>
+                    </div>
+                    <div class="sw-menu-bar">
+                        <span>File</span> <span>Patient</span> <span>Prescriber</span> <span>Drug</span> <span>Window</span> <span>Help</span>
+                    </div>
+                    
+                    <div class="sw-content">
+                        <div class="sw-group">
+                            <div class="sw-group-legend">PATIENT PROFILE</div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">NAME</div>
+                                    <div class="sw-input">${d.entry.patName}</div>
+                                </div>
+                                <div class="sw-field-wrap" style="flex:0.5;">
+                                    <div class="sw-label">PHONE</div>
+                                    <div class="sw-input">${d.entry.patPhone}</div>
+                                </div>
+                            </div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">ADDRESS</div>
+                                    <div class="sw-input">${d.entry.patAdd}</div>
+                                </div>
+                            </div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">ALLERGIES</div>
+                                    <div class="sw-input alert">${d.entry.patAllergy}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sw-group">
+                            <div class="sw-group-legend">PRESCRIBER</div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">NAME (ID)</div>
+                                    <div class="sw-input">${d.entry.docName}</div>
+                                </div>
+                            </div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">ADDRESS</div>
+                                    <div class="sw-input">${d.entry.docAdd}</div>
+                                </div>
+                            </div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">PHONE</div>
+                                    <div class="sw-input">${d.entry.docPhone}</div>
+                                </div>
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">FAX</div>
+                                    <div class="sw-input">${displayFax}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sw-group" style="background:#eef6ff; border-color:#8fb1d6;">
+                            <div class="sw-group-legend" style="color:#000;">NEW RX ENTRY</div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">DRUG</div>
+                                    <div class="sw-input" style="font-weight:bold;">${d.entry.drug}</div>
+                                </div>
+                            </div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">QTY</div>
+                                    <div class="sw-input">${d.entry.qty}</div>
+                                </div>
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">DAYS SUP</div>
+                                    <div class="sw-input">${d.entry.days}</div>
+                                </div>
+                            </div>
+                            <div class="sw-row">
+                                <div class="sw-field-wrap">
+                                    <div class="sw-label">SIG / INSTRUCTIONS</div>
+                                    <div class="sw-input" style="height:auto;">${d.entry.sig}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-product">
+                    <div class="pharmacy-label">
+                        <div class="lbl-header">
+                            <span style="font-weight:bold;">PRESCRIPTION CHECK PRACTICE PHARMACY</span>
+                            <span>Rx# ${d.label.rxn}</span>
+                        </div>
+                        <div class="lbl-main">
+                            <div style="font-size:0.8rem; margin-bottom:5px;">${d.label.date} &nbsp; <b>${d.label.doc}</b></div>
+                            <div class="lbl-pat">${d.label.pat}</div>
+                            <div class="lbl-drug">${d.label.drug}</div>
+                            <div class="lbl-sig">${d.label.sig}</div>
+                        </div>
+                        <div class="lbl-footer">
+                            <span>Qty: ${d.label.qty}</span>
+                            <span>Ref: ${d.label.ref}</span>
+                            <span>Mfr: ${d.label.mfr}</span>
+                            <span style="font-weight:bold;">DIN: ${d.label.din}</span>
+                        </div>
+                    </div>
+
+                    <div class="vial-container">
+                        <img src="${d.bottle.imgSrc}" alt="Stock Bottle" class="bottle-img">
+                    </div>
+                </div>
+            `;
+        }
+
+        function verify(approved) {
+            if(isDone) return;
+            isDone = true;
+
+            const d = scenarios[currentIndex];
+            const correctAction = !d.error;
+
+            const fb = document.getElementById('feedback');
+            fb.style.display = 'block';
+
+            if (approved === correctAction) {
+                fb.classList.add('fb-correct');
+                fb.innerHTML = `<strong>✓ CORRECT DECISION</strong><br>${d.msg}`;
+            } else {
+                fb.classList.add('fb-wrong');
+                fb.innerHTML = `<strong>✕ INCORRECT DECISION</strong><br>You missed the issue or rejected a correct Rx.<br>Reason: ${d.msg}`;
+            }
+
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function nextStep() {
+            if (currentIndex < scenarios.length - 1) {
+                currentIndex++;
+                render();
+            } else {
+                document.body.innerHTML = `
+                <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh;">
+                    <h1 style="color:#27ae60; font-size:2rem;">TRAINING COMPLETE</h1>
+                    <p>You have reviewed all verification scenarios.</p>
+                    <button class="btn btn-approve" onclick="location.reload()">RESTART SESSION</button>
+                </div>`;
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
